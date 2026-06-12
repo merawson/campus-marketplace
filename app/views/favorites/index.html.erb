@@ -1,0 +1,21 @@
+<h1>Favorites#index</h1>
+<p>Find me in app/views/favorites/index.html.erb</p>
+<h1>My Wishlist</h1>
+
+<% if @favorites.any? %>
+  <% @favorites.each do |favorite| %>
+    <div>
+      <h3><%= link_to favorite.item.title, item_path(favorite.item) %></h3>
+      <p>Price: $<%= favorite.item.price %></p>
+      <p>Category: <%= favorite.item.category.name %></p>
+
+      <%= button_to "Remove from Wishlist",
+                    favorite_path(favorite),
+                    method: :delete %>
+    </div>
+
+    <hr>
+  <% end %>
+<% else %>
+  <p>You have no wishlist items yet.</p>
+<% end %>

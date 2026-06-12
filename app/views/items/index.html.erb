@@ -1,0 +1,42 @@
+<% content_for :title, "Items" %>
+
+<h1>Items</h1>
+
+<%= form_with url: items_path, method: :get, local: true do |form| %>
+  <%= form.label :search, "Search Items" %>
+  <%= form.text_field :search, value: params[:search] %>
+
+  <%= form.label :category_id, "Category" %>
+  <%= form.collection_select :category_id,
+                             Category.all,
+                             :id,
+                             :name,
+                             { include_blank: "All Categories", selected: params[:category_id] } %>
+
+  <%= form.submit "Filter" %>
+<% end %>
+
+<hr>
+
+<div id="items">
+  <% @items.each do |item| %>
+    <div class="item-card">
+      <h2><%= link_to item.title, item_path(item) %></h2>
+
+      <p><strong>Price:</strong> $<%= item.price %></p>
+      <p><strong>Condition:</strong> <%= item.condition %></p>
+      <p><strong>Category:</strong> <%= item.category.name %></p>
+      <p><strong>Seller:</strong> <%= item.user.name %></p>
+
+      <% if logged_in? && item.user == current_user %>
+        <p>
+          <%= link_to "Edit", edit_item_path(item) %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<p>
+  <%= link_to "New Item", new_item_path, class: "primary-link" %>
+</p>

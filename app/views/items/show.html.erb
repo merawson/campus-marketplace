@@ -1,0 +1,50 @@
+<p>
+  <strong>Title:</strong>
+  <%= @item.title %>
+</p>
+
+<p>
+  <strong>Description:</strong>
+  <%= @item.description %>
+</p>
+
+<p>
+  <strong>Price:</strong>
+  $<%= @item.price %>
+</p>
+
+<p>
+  <strong>Condition:</strong>
+  <%= @item.condition %>
+</p>
+
+<p>
+  <strong>Category:</strong>
+  <%= @item.category.name %>
+</p>
+
+<p>
+  <strong>Seller:</strong>
+  <%= @item.user.name %>
+</p>
+
+<% if logged_in? && @item.user != current_user %>
+  <% favorite = current_user.favorites.find_by(item: @item) %>
+
+  <% if favorite %>
+    <p>This item is in your wishlist.</p>
+  <% else %>
+    <%= button_to "Add to Wishlist", item_favorites_path(@item), method: :post %>
+  <% end %>
+<% end %>
+
+<br>
+
+<% if logged_in? && @item.user == current_user %>
+  <%= link_to "Edit this item", edit_item_path(@item) %>
+  <%= button_to "Destroy this item", @item, method: :delete %>
+<% end %>
+
+<p>
+  <%= link_to "Back to items", items_path %>
+</p>

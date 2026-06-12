@@ -1,0 +1,17 @@
+<div class="home-hero">
+  <h1>Campus Marketplace</h1>
+
+  <p>Buy and sell textbooks, electronics, furniture, and more with other students.</p>
+
+  <p>
+    <%= link_to "Browse Items", items_path, class: "primary-link" %>
+  </p>
+
+  <% if logged_in? %>
+    <p>Welcome, <strong><%= current_user.name %></strong>!</p>
+    <%= link_to "List a New Item", new_item_path, class: "primary-link" %>
+  <% else %>
+    <%= link_to "Sign Up", signup_path, class: "primary-link" %>
+    <%= link_to "Log In", login_path, class: "primary-link" %>
+  <% end %>
+</div>

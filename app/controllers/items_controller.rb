@@ -1,0 +1,87 @@
+class ItemsController < ApplicationController
+  before_action :require_login, except: [ :index, :show ]
+  before_action :set_item, only: %i[show edit update destroy]
+  before_action :check_owner, only: %i[edit update destroy]
+
+  # GET /items or /items.json
+  def index
+    @items = Item.all
+
+    if params[:search].present?
+      @items = @items.where("title LIKE ?", "%#{params[:search]}%")
+    end
+
+    if params[:category_id].present?
+      @items = @items.where(category_id: params[:category_id])
+    end
+  end
+
+  # GET /items/1 or /items/1.json
+  def show
+  end
+
+  # GET /items/new
+  def new
+    @item = Item.new
+  end
+
+  # GET /items/1/edit
+  def edit
+  end
+
+  # POST /items or /items.json
+  def create
+    @item = Item.new(item_params)
+    @item.user = current_user
+
+    respond_to do |format|
+      if @item.save
+        format.html { redirect_to @item, notice: "Item was successfully created." }
+        format.json { render :show, status: :created, location: @item }
+      else
+        format.html { render :new, status: :unprocessable_content }
+        format.json { render json: @item.errors, status: :unprocessable_content }
+      end
+    end
+  end
+
+  # PATCH/PUT /items/1 or /items/1.json
+  def update
+    respond_to do |format|
+      if @item.update(item_params)
+        format.html { redirect_to @item, notice: "Item was successfully updated.", status: :see_other }
+        format.json { render :show, status: :ok, location: @item }
+      else
+        format.html { render :edit, status: :unprocessable_content }
+        format.json { render json: @item.errors, status: :unprocessable_content }
+      end
+    end
+  end
+
+  # DELETE /items/1 or /items/1.json
+  def destroy
+    @item.destroy!
+
+    respond_to do |format|
+      format.html { redirect_to items_path, notice: "Item was successfully destroyed.", status: :see_other }
+      format.json { head :no_content }
+    end
+  end
+
+  def check_owner
+    unless @item.user == current_user
+      redirect_to items_path, alert: "You can only edit your own items."
+    end
+  end
+
+  private
+    # Use callbacks to share common setup or constraints between actions.
+    def set_item
+      @item = Item.find(params.expect(:id))
+    end
+
+    # Only allow a list of trusted parameters through.
+    def item_params
+      params.require(:item).permit(:title, :description, :price, :condition, :category_id)
+    end
+end
